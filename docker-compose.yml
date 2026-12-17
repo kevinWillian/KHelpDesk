@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: khelpdesk-db
+    restart: always
+    environment:
+      POSTGRES_USER: kevin
+      POSTGRES_PASSWORD: kevin075075
+      POSTGRES_DB: khelpdesk_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - khelpdesk_pgdata:/var/lib/postgresql/data
+
+volumes:
+  khelpdesk_pgdata:

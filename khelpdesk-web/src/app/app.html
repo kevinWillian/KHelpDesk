@@ -1,0 +1,1222 @@
+<!-- Barra de Processos em Segundo Plano -->
+@if (ui.isLoading()) {
+  <div class="top-progress-bar" role="progressbar" aria-label="Loading">
+    <div class="top-progress-indicator"></div>
+  </div>
+}
+
+<!-- Container Global de Toasts -->
+<div class="toast-container" aria-live="polite">
+  @for (toast of ui.toasts(); track toast.id) {
+    <div class="toast" [class]="'toast-' + toast.type" (click)="ui.dismissToast(toast.id)">
+      <div class="toast-body">
+        <span class="toast-icon" aria-hidden="true">
+          @if (toast.type === 'success') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          } @else if (toast.type === 'error') {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          }
+        </span>
+        <span>{{ toast.text }}</span>
+      </div>
+      <button type="button" class="toast-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  }
+</div>
+
+<!-- TELA DE LOGIN -->
+@if (!usuarioLogado()) {
+  <div class="login-wrapper">
+    <div class="login-orb orb-1" aria-hidden="true"></div>
+    <div class="login-orb orb-2" aria-hidden="true"></div>
+
+    <div class="login-shell">
+      <!-- Painel Visual Sky / Aqua -->
+      <section class="login-hero">
+        <div class="hero-grid-pattern" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-brand">
+            <span class="brand-mark brand-mark-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="m2 17 10 5 10-5"/>
+                <path d="m2 12 10 5 10-5"/>
+              </svg>
+            </span>
+            <span class="hero-brand-name">{{ ui.t('appTitle') }}</span>
+          </div>
+
+          <span class="hero-pill">
+            <span class="hero-pill-dot"></span>
+            {{ ui.t('loginHeroBadge') }}
+          </span>
+
+          <h2 class="hero-title">{{ ui.t('loginHeroTitle') }}</h2>
+          <p class="hero-desc">{{ ui.t('loginHeroDesc') }}</p>
+
+          <ul class="hero-features">
+            <li>
+              <span class="feat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <span>{{ ui.t('loginFeat1') }}</span>
+            </li>
+            <li>
+              <span class="feat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              </span>
+              <span>{{ ui.t('loginFeat2') }}</span>
+            </li>
+            <li>
+              <span class="feat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <span>{{ ui.t('loginFeat3') }}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Card de Login -->
+      <section class="login-card">
+        <div class="login-header">
+          <div class="brand-logo">
+            <span class="brand-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="m2 17 10 5 10-5"/>
+                <path d="m2 12 10 5 10-5"/>
+              </svg>
+            </span>
+            <h1>{{ ui.t('appTitle') }}</h1>
+          </div>
+          <button type="button" class="lang-btn" (click)="ui.toggleLang()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>{{ ui.lang() === 'pt' ? 'PT' : 'EN' }}</span>
+          </button>
+        </div>
+
+        <div class="login-intro">
+          <h3>{{ ui.t('loginTitle') }}</h3>
+          <p class="subtitle">{{ ui.t('loginSubtitle') }}</p>
+        </div>
+
+        <form (ngSubmit)="fazerLogin()" class="login-form">
+          <div class="field-group">
+            <label for="loginEmail">{{ ui.t('email') }}</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input id="loginEmail" type="email" [(ngModel)]="loginEmail" name="email" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="loginSenha">{{ ui.t('password') }}</label>
+            <div class="input-with-icon">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="loginSenha" type="password" [(ngModel)]="loginSenha" name="senha" required />
+            </div>
+          </div>
+
+          @if (exigirCampo2FA()) {
+            <div class="two-factor-box">
+              <div class="two-factor-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                <label for="codigo2FA">{{ ui.t('twoFactorCode') }}</label>
+              </div>
+              <input
+                id="codigo2FA"
+                class="otp-input"
+                type="text"
+                maxlength="6"
+                placeholder="000 000"
+                [(ngModel)]="loginCodigo2FA"
+                name="codigo2FA"
+                required
+                autofocus
+              />
+              <small>{{ ui.t('twoFactorHint') }}</small>
+            </div>
+          }
+
+          <button type="submit" class="btn-primary btn-lg full-width" [disabled]="ui.isLoading()">
+            <span>{{ ui.isLoading() ? ui.t('verifying') : ui.t('signIn') }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+} @else {
+  <!-- MODAL OBRIGATÓRIO DE 1º ACESSO -->
+  @if (usuarioLogado()!.exigeTrocaSenha) {
+    <div class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="icon-badge icon-badge-aqua">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <div>
+              <h2>{{ ui.t('firstAccessTitle') }}</h2>
+              <p class="muted-text">{{ ui.t('firstAccessDesc') }}</p>
+            </div>
+          </div>
+        </div>
+
+        <form (ngSubmit)="salvarNovaSenha()">
+          <label>{{ ui.t('currentPassword') }}</label>
+          <input type="password" [(ngModel)]="senhaAtual" name="senhaAtual" required />
+
+          <label>{{ ui.t('newPassword') }}</label>
+          <input type="password" [(ngModel)]="novaSenha" name="novaSenha" minlength="6" required />
+
+          <label>{{ ui.t('confirmNewPassword') }}</label>
+          <input type="password" [(ngModel)]="confirmarNovaSenha" name="confirmarNovaSenha" required />
+
+          <button type="submit" class="btn-primary btn-lg full-width">{{ ui.t('save') }}</button>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- LAYOUT PRINCIPAL COM BARRA HORIZONTAL NO TOPO -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <div class="brand-logo" (click)="abaAtiva.set('chamados')" role="button" tabindex="0">
+            <span class="brand-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="m2 17 10 5 10-5"/>
+                <path d="m2 12 10 5 10-5"/>
+              </svg>
+            </span>
+            <h2>{{ ui.t('appTitle') }}</h2>
+          </div>
+
+          <nav class="nav-menu" aria-label="Main navigation">
+            <button type="button" [class.active]="abaAtiva() === 'chamados'" (click)="abaAtiva.set('chamados')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2Z"/></svg>
+              <span>{{ ui.t('navDashboard') }}</span>
+              @if (chamados().length > 0) {
+                <span class="nav-count">{{ chamados().length }}</span>
+              }
+            </button>
+
+            <button type="button" [class.active]="abaAtiva() === 'analises'" (click)="abrirAbaAnalises()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect width="4" height="7" x="7" y="10" rx="1"/><rect width="4" height="12" x="15" y="5" rx="1"/></svg>
+              <span>{{ ui.t('navAnalytics') }}</span>
+            </button>
+
+            <button type="button" [class.active]="abaAtiva() === 'pessoas'" (click)="abaAtiva.set('pessoas')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>{{ ui.t('navPeople') }}</span>
+            </button>
+
+            <button type="button" [class.active]="abaAtiva() === 'chat'" (click)="abrirAbaChat()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>{{ ui.t('navChat') }}</span>
+              @if (totalMensagensNaoLidas() > 0) {
+                <span class="unread-badge">{{ totalMensagensNaoLidas() }}</span>
+              }
+            </button>
+
+            <button type="button" [class.active]="abaAtiva() === 'seguranca'" (click)="abaAtiva.set('seguranca')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>{{ ui.t('navSettings') }}</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="lang-btn" (click)="ui.toggleLang()" [title]="ui.lang() === 'pt' ? 'Switch to English' : 'Mudar para Português'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>{{ ui.lang() === 'pt' ? 'PT' : 'EN' }}</span>
+          </button>
+
+          <button type="button" class="btn-ai" (click)="modalIaAberto.set(true)">
+            ✨ {{ ui.t('aiAssistantBtn') }}
+          </button>
+
+          <div class="user-pill">
+            <span class="user-avatar">
+              {{ obterIniciais(usuarioLogado()!.nome) }}
+              <span class="avatar-dot" [class.online]="estaOnline(usuarioLogado()!.id)"></span>
+            </span>
+            <div class="user-info">
+              <strong>{{ usuarioLogado()!.nome }}</strong>
+              <small>{{ usuarioLogado()!.departamento }}</small>
+            </div>
+          </div>
+
+          <button type="button" class="btn-logout" (click)="sair()" [title]="ui.t('logout')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            <span>{{ ui.t('logout') }}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ABA 1: CHAMADOS -->
+      @if (abaAtiva() === 'chamados') {
+        <section class="view-section">
+          <div class="page-header">
+            <div class="page-title-block">
+              <div class="title-with-pill">
+                <h2>{{ ui.t('navDashboard') }}</h2>
+                <span class="soft-count-pill">{{ chamadosFiltrados().length }}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-primary" (click)="modalNovoChamado.set(true)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>{{ ui.t('newTicket') }}</span>
+            </button>
+          </div>
+
+          <!-- Barra de Filtros + Busca Rápida -->
+          <div class="tickets-toolbar">
+            <div class="status-filter-bar">
+              <button type="button" class="filter-pill" [class.active]="filtroStatus() === undefined" (click)="carregarChamados(undefined)">
+                {{ ui.t('filterAll') }}
+              </button>
+              <button type="button" class="filter-pill" [class.active]="filtroStatus() === 1" (click)="carregarChamados(1)">
+                <i class="status-dot status-new"></i>{{ ui.t('statusNew') }}
+              </button>
+              <button type="button" class="filter-pill" [class.active]="filtroStatus() === 2" (click)="carregarChamados(2)">
+                <i class="status-dot status-progress"></i>{{ ui.t('statusInProgress') }}
+              </button>
+              <button type="button" class="filter-pill" [class.active]="filtroStatus() === 3" (click)="carregarChamados(3)">
+                <i class="status-dot status-waiting"></i>{{ ui.t('statusWaiting') }}
+              </button>
+              <button type="button" class="filter-pill" [class.active]="filtroStatus() === 4" (click)="carregarChamados(4)">
+                <i class="status-dot status-resolved"></i>{{ ui.t('statusResolved') }}
+              </button>
+              <button type="button" class="filter-pill" [class.active]="filtroStatus() === 5" (click)="carregarChamados(5)">
+                <i class="status-dot status-closed"></i>{{ ui.t('statusClosed') }}
+              </button>
+            </div>
+
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="text"
+                [placeholder]="ui.t('searchTicketsPlaceholder')"
+                [ngModel]="buscaChamado()"
+                (ngModelChange)="buscaChamado.set($event)"
+              />
+            </div>
+          </div>
+
+          <div class="split-view">
+            <div class="ticket-list">
+              @if (chamadosFiltrados().length === 0) {
+                <div class="empty-card">
+                  <span class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2Z"/></svg>
+                  </span>
+                  <strong>{{ ui.t('noTicketsFound') }}</strong>
+                  <p class="muted-text">{{ ui.t('noTicketsHint') }}</p>
+                </div>
+              } @else {
+                @for (ch of chamadosFiltrados(); track ch.id) {
+                  <article
+                    class="ticket-item"
+                    [class]="obterClassePrioridade(ch.prioridade)"
+                    [class.selected]="chamadoSelecionado()?.id === ch.id"
+                    (click)="abrirDetalheChamado(ch.id)"
+                  >
+                    <div class="ticket-top">
+                      <div class="ticket-id-row">
+                        <span class="ticket-number">#{{ ch.numero }}</span>
+                        <span class="prio-tag" [class]="obterClassePrioridade(ch.prioridade)">
+                          {{ obterNomePrioridade(ch.prioridade) }}
+                        </span>
+                      </div>
+                      <span class="badge" [class.badge-danger]="ch.slaEstourado" [class.badge-ok]="!ch.slaEstourado">
+                        <span class="badge-dot"></span>
+                        {{ ch.slaEstourado ? ui.t('slaOverdue') : ui.t('slaOnTime') }}
+                      </span>
+                    </div>
+
+                    <h4 class="ticket-title">{{ ch.titulo }}</h4>
+
+                    <div class="ticket-sub-row">
+                      <small class="muted-text ticket-meta-text">
+                        <span>{{ ch.solicitanteNome }}</span>
+                        <span class="sep-dot">•</span>
+                        <span>{{ ch.categoria }}</span>
+                      </small>
+                      <span class="status-tag" [class]="obterClasseStatus(ch.status)">
+                        {{ obterNomeStatus(ch.status) }}
+                      </span>
+                    </div>
+                  </article>
+                }
+              }
+            </div>
+
+            @if (chamadoSelecionado(); as det) {
+              <div class="ticket-detail">
+                <div class="detail-header">
+                  <div class="detail-title-col">
+                    <div class="detail-badges">
+                      <span class="ticket-number ticket-number-lg">#{{ det.numero }}</span>
+                      <span class="status-tag" [class]="obterClasseStatus(det.status)">
+                        {{ obterNomeStatus(det.status) }}
+                      </span>
+                      <span class="prio-tag" [class]="obterClassePrioridade(det.prioridade)">
+                        {{ obterNomePrioridade(det.prioridade) }}
+                      </span>
+                      <span class="badge" [class.badge-danger]="det.slaEstourado" [class.badge-ok]="!det.slaEstourado">
+                        <span class="badge-dot"></span>
+                        {{ det.slaEstourado ? ui.t('slaOverdue') : ui.t('slaOnTime') }}
+                      </span>
+                    </div>
+                    <h3>{{ det.titulo }}</h3>
+                  </div>
+
+                  @if (isEquipeSuporte()) {
+                    <div class="ticket-controls">
+                      @if (!det.tecnicoResponsavel) {
+                        <button type="button" class="btn-secondary" (click)="assumirChamado(det.id)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+                          <span>{{ ui.t('assignToMe') }}</span>
+                        </button>
+                      }
+
+                      <select
+                        class="status-select"
+                        [ngModel]="det.status"
+                        (ngModelChange)="alterarStatusChamado(det.id, $event)"
+                        [title]="ui.t('changeStatusLabel')"
+                      >
+                        <option [ngValue]="1">{{ ui.t('statusNew') }}</option>
+                        <option [ngValue]="2">{{ ui.t('statusInProgress') }}</option>
+                        <option [ngValue]="3">{{ ui.t('statusWaiting') }}</option>
+                        <option [ngValue]="4">{{ ui.t('statusResolved') }}</option>
+                        <option [ngValue]="5">{{ ui.t('statusClosed') }}</option>
+                      </select>
+
+                      @if (det.status !== 4 && det.status !== 5) {
+                        <button type="button" class="btn-primary" (click)="finalizarChamado(det.id)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                          <span>{{ ui.t('finishTicketBtn') }}</span>
+                        </button>
+                      }
+
+                      @if (isAdmin()) {
+                        <button type="button" class="btn-danger" (click)="excluirChamado(det.id)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          <span>{{ ui.t('deleteTicketBtn') }}</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- Metadados do Solicitante / Responsável / Categoria -->
+                <div class="detail-meta-strip">
+                  <div class="meta-chip">
+                    <span class="meta-label">{{ ui.t('requester') }}</span>
+                    <strong>{{ det.solicitante?.nome || det.solicitanteNome }}</strong>
+                  </div>
+                  <div class="meta-chip">
+                    <span class="meta-label">{{ ui.t('ticketCategory') }}</span>
+                    <strong>{{ det.categoria }}</strong>
+                  </div>
+                  <div class="meta-chip">
+                    <span class="meta-label">{{ ui.t('assignedTo') }}</span>
+                    <strong>{{ det.tecnicoResponsavel?.nome || det.tecnicoNome || ui.t('unassigned') }}</strong>
+                  </div>
+                </div>
+
+                <!-- Painel de Datas: Criação e Prazos SLA -->
+                <div class="ticket-dates-grid">
+                  <div class="date-box">
+                    <small>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                      {{ ui.t('createdAtLabel') }}
+                    </small>
+                    <strong>{{ det.criadoEm | date:'dd/MM/yyyy HH:mm' }}</strong>
+                  </div>
+                  <div class="date-box">
+                    <small>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      {{ ui.t('firstResponseDueLabel') }}
+                    </small>
+                    <strong>{{ det.prazoPrimeiraResposta | date:'dd/MM/yyyy HH:mm' }}</strong>
+                  </div>
+                  <div class="date-box" [class.date-overdue]="det.slaEstourado">
+                    <small>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                      {{ ui.t('resolutionDueLabel') }}
+                    </small>
+                    <strong>{{ det.prazoResolucao | date:'dd/MM/yyyy HH:mm' }}</strong>
+                  </div>
+                  @if (det.resolvidoEm) {
+                    <div class="date-box date-resolved">
+                      <small>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        {{ ui.t('resolvedAtLabel') }}
+                      </small>
+                      <strong>{{ det.resolvidoEm | date:'dd/MM/yyyy HH:mm' }}</strong>
+                    </div>
+                  }
+                </div>
+
+                <div class="ticket-desc-box">
+                  <p class="ticket-desc">{{ det.descricao }}</p>
+                </div>
+
+                <div class="interactions-section">
+                  <div class="section-sub-header">
+                    <h4>{{ ui.t('interactionsTitle') }}</h4>
+                    <span class="soft-count-pill">{{ det.interacoes.length }}</span>
+                  </div>
+
+                  <div class="interactions">
+                    @if (det.interacoes.length === 0) {
+                      <p class="muted-text empty-inline">{{ ui.t('noInteractionsHint') }}</p>
+                    } @else {
+                      @for (it of det.interacoes; track it.id) {
+                        <div class="interaction-card" [class.internal]="it.ehNotaInterna" [class.system]="it.ehEventoSistema">
+                          <div class="interaction-meta">
+                            <div class="interaction-author">
+                              <span class="mini-avatar">{{ obterIniciais(it.autorNome) }}</span>
+                              <strong>{{ it.autorNome }}</strong>
+                              @if (it.ehNotaInterna) {
+                                <span class="internal-pill">Internal</span>
+                              }
+                            </div>
+                            <span class="interaction-time">{{ it.criadoEm | date:'dd/MM/yyyy HH:mm' }}</span>
+                          </div>
+                          <p>{{ it.conteudo }}</p>
+                        </div>
+                      }
+                    }
+                  </div>
+                </div>
+
+                <div class="reply-box">
+                  <textarea
+                    [(ngModel)]="respostaTexto"
+                    rows="3"
+                    [placeholder]="ui.t('replyPlaceholder')"
+                  ></textarea>
+                  <div class="reply-footer">
+                    @if (isEquipeSuporte()) {
+                      <label class="checkbox-inline">
+                        <input type="checkbox" [(ngModel)]="respostaNotaInterna" />
+                        <span>{{ ui.t('internalNote') }}</span>
+                      </label>
+                    } @else {
+                      <span></span>
+                    }
+                    <button type="button" class="btn-primary" (click)="enviarRespostaChamado()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                      <span>{{ ui.t('sendReply') }}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <div class="ticket-detail empty-detail-state">
+                <div class="empty-illustration">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" x2="8" y1="13" y2="13"/>
+                    <line x1="16" x2="8" y1="17" y2="17"/>
+                    <line x1="10" x2="8" y1="9" y2="9"/>
+                  </svg>
+                </div>
+                <h3>{{ ui.t('selectTicketTitle') }}</h3>
+                <p class="muted-text">{{ ui.t('selectTicketHint') }}</p>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- ABA 2: ANÁLISES & INDICADORES MATEMÁTICOS -->
+      @if (abaAtiva() === 'analises') {
+        @let dados = analises();
+
+        <section class="view-section">
+          <div class="page-header">
+            <div class="page-title-block">
+              <h2>{{ ui.t('analyticsTitle') }}</h2>
+              <small class="muted-text">{{ ui.t('analyticsSubtitle') }}</small>
+            </div>
+            <button type="button" class="btn-secondary" (click)="carregarChamados()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span>{{ ui.t('refreshData') }}</span>
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">{{ ui.t('kpiTotalTickets') }}</span>
+                <span class="kpi-icon kpi-icon-sky">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-number">{{ dados.total }}</strong>
+                <span class="kpi-pill">100%</span>
+              </div>
+              <small class="muted-text">{{ ui.t('kpiTotalSub') }}</small>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">{{ ui.t('kpiOnTime') }}</span>
+                <span class="kpi-icon kpi-icon-aqua">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-number">{{ dados.pctNoPrazo | number:'1.1-1' }}%</strong>
+                <span class="kpi-pill pill-cyan">{{ dados.noPrazo }} un.</span>
+              </div>
+              <small class="muted-text">{{ dados.noPrazo }} / {{ dados.total }}</small>
+            </div>
+
+            <div class="kpi-card kpi-overdue">
+              <div class="kpi-head">
+                <span class="kpi-label">{{ ui.t('kpiOverdue') }}</span>
+                <span class="kpi-icon kpi-icon-danger">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-number">{{ dados.pctAtrasados | number:'1.1-1' }}%</strong>
+                <span class="kpi-pill pill-danger">{{ dados.atrasados }} un.</span>
+              </div>
+              <small class="muted-text">{{ ui.t('kpiOverdueSub') }}</small>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">{{ ui.t('kpiPending') }}</span>
+                <span class="kpi-icon kpi-icon-cerulean">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-number">{{ dados.pctPendentes | number:'1.1-1' }}%</strong>
+                <span class="kpi-pill pill-sky">{{ dados.pendentes }} un.</span>
+              </div>
+              <small class="muted-text">{{ ui.t('kpiPendingSub') }}</small>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">{{ ui.t('kpiClosureEfficiency') }}</span>
+                <span class="kpi-icon kpi-icon-cobalt">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-number">{{ dados.taxaAproveitamentoPrazo | number:'1.1-1' }}%</strong>
+                <span class="kpi-pill pill-cobalt">{{ dados.concluidosAntesPrazo }}/{{ dados.concluidos }}</span>
+              </div>
+              <small class="muted-text">{{ ui.t('kpiClosureSub') }}</small>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>{{ ui.t('chartSlaTitle') }}</h3>
+                <span class="badge badge-ok">{{ dados.total }} {{ ui.t('recordsLabel') }}</span>
+              </div>
+
+              <div class="stacked-bar-container">
+                <div class="stacked-segment seg-ontime" [style.width.%]="dados.pctNoPrazo">
+                  @if (dados.pctNoPrazo >= 12) { {{ dados.pctNoPrazo | number:'1.0-0' }}% }
+                </div>
+                <div class="stacked-segment seg-overdue" [style.width.%]="dados.pctAtrasados">
+                  @if (dados.pctAtrasados >= 12) { {{ dados.pctAtrasados | number:'1.0-0' }}% }
+                </div>
+              </div>
+
+              <div class="legend-row">
+                <span><i class="dot dot-cyan"></i> {{ ui.t('kpiOnTime') }} ({{ dados.noPrazo }})</span>
+                <span><i class="dot dot-danger"></i> {{ ui.t('kpiOverdue') }} ({{ dados.atrasados }})</span>
+              </div>
+
+              <div class="donut-section">
+                <div class="donut-svg-wrap">
+                  <svg class="donut-svg" viewBox="0 0 136 136" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="aquaDonutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#06b6d4"/>
+                        <stop offset="55%" stop-color="#0ea5e9"/>
+                        <stop offset="100%" stop-color="#2563eb"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="donut-track" cx="68" cy="68" r="52" />
+                    <circle
+                      class="donut-progress"
+                      cx="68"
+                      cy="68"
+                      r="52"
+                      [attr.stroke-dasharray]="donutCircunferencia"
+                      [attr.stroke-dashoffset]="donutCircunferencia * (1 - dados.pctConcluidos / 100)"
+                    />
+                  </svg>
+                  <div class="donut-center">
+                    <strong>{{ dados.pctConcluidos | number:'1.0-0' }}%</strong>
+                    <small>{{ ui.t('resolvedShort') }}</small>
+                  </div>
+                </div>
+
+                <div class="donut-stats">
+                  <div class="stat-line">
+                    <span><i class="dot dot-cyan"></i> {{ ui.t('resolvedLabel') }}</span>
+                    <strong>{{ dados.concluidos }} ({{ dados.pctConcluidos | number:'1.1-1' }}%)</strong>
+                  </div>
+                  <div class="stat-line">
+                    <span><i class="dot dot-sky"></i> {{ ui.t('pendingLabel') }}</span>
+                    <strong>{{ dados.pendentes }} ({{ dados.pctPendentes | number:'1.1-1' }}%)</strong>
+                  </div>
+                  <div class="stat-line">
+                    <span><i class="dot dot-cobalt"></i> {{ ui.t('kpiClosureEfficiency') }}</span>
+                    <strong>{{ dados.taxaAproveitamentoPrazo | number:'1.1-1' }}%</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3>{{ ui.t('chartAreaTitle') }}</h3>
+                  <p class="muted-text card-sub">{{ ui.t('chartAreaSub') }}</p>
+                </div>
+                @if (dados.areaMaisDemandada; as topArea) {
+                  <span class="badge badge-trophy">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                    {{ topArea.nome }} ({{ topArea.quantidade }})
+                  </span>
+                }
+              </div>
+
+              @if (dados.rankingAreas.length === 0) {
+                <p class="empty-hint">{{ ui.t('noDataAnalytics') }}</p>
+              } @else {
+                <div class="bar-chart-list">
+                  @for (area of dados.rankingAreas; track area.nome; let idx = $index) {
+                    <div class="bar-row">
+                      <div class="bar-info">
+                        <strong>{{ area.nome }}</strong>
+                        <span>{{ area.quantidade }} ({{ area.percentual | number:'1.1-1' }}%)</span>
+                      </div>
+                      <div class="bar-track">
+                        <div
+                          class="bar-fill"
+                          [class]="'fill-' + ((idx % 5) + 1)"
+                          [style.width.%]="area.percentual"
+                        ></div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              <div class="priority-summary">
+                @for (p of dados.prioridades; track p.nivel) {
+                  <div class="prio-chip" [class]="'prio-tile-' + p.nivel">
+                    <small>{{ ui.lang() === 'pt' ? p.labelPt : p.labelEn }}</small>
+                    <strong>{{ p.qtd }}</strong>
+                    <small class="muted-text">{{ p.percentual | number:'1.0-0' }}%</small>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ABA 3: PESSOAS -->
+      @if (abaAtiva() === 'pessoas') {
+        <section class="view-section">
+          <div class="page-header">
+            <div class="page-title-block">
+              <div class="title-with-pill">
+                <h2>{{ ui.t('navPeople') }}</h2>
+                <span class="soft-count-pill">{{ pessoas().length }}</span>
+              </div>
+            </div>
+            <div class="actions-row">
+              <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                  type="text"
+                  [placeholder]="ui.t('search')"
+                  [(ngModel)]="buscaPessoa"
+                  (input)="carregarPessoas()"
+                />
+              </div>
+              @if (isAdmin()) {
+                <button type="button" class="btn-primary" (click)="modalNovoUsuario.set(true)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>{{ ui.t('newUser') }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="people-grid">
+            @for (p of pessoas(); track p.id) {
+              <article class="person-card">
+                <div class="person-top">
+                  <div class="person-avatar">
+                    {{ obterIniciais(p.nome) }}
+                    <span class="avatar-dot" [class.online]="estaOnline(p.id)"></span>
+                  </div>
+                  <div class="person-identity">
+                    <div class="person-name-row">
+                      <strong>{{ p.nome }}</strong>
+                      <span class="role-badge">{{ obterNomePerfil(p.perfil) }}</span>
+                    </div>
+                    <p class="person-email">{{ p.email }}</p>
+                    <div class="person-tags">
+                      <span class="status-dot" [class.online]="estaOnline(p.id)"></span>
+                      <strong>{{ p.nome }}</strong>
+                      <span class="presence-tag" [class.online]="estaOnline(p.id)">
+                        {{ estaOnline(p.id) ? ui.t('presenceOnline') : ui.t('presenceOffline') }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                @if (p.id !== usuarioLogado()!.id) {
+                  <div class="person-actions">
+                    <button type="button" class="btn-secondary" (click)="abrirChatCom(p)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                      <span>{{ ui.t('navChat') }}</span>
+                    </button>
+                    @if (isAdmin()) {
+                      <button type="button" class="btn-warning" (click)="resetarSenhaUsuario(p)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                        <span>{{ ui.t('resetPasswordBtn') }}</span>
+                      </button>
+                    }
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- ABA 4: CHAT DIRETO CRIPTOGRAFADO COM LISTA ORDENADA POR ÚLTIMA MENSAGEM -->
+      @if (abaAtiva() === 'chat') {
+        <section class="view-section">
+          <div class="chat-layout">
+            <!-- Coluna Esquerda: Conversas Recentes + Iniciar Novo Chat -->
+            <aside class="chat-sidebar">
+              <div class="chat-sidebar-header">
+                <h3>{{ ui.t('openChatsTitle') }}</h3>
+                <span class="soft-count-pill">{{ conversasOrdenadas().length }}</span>
+                <span class="live-indicator" [class.online]="realtime.conectado()">
+                  {{ realtime.conectado() ? '● Live' : '○ Offline' }}
+                </span>
+              </div>
+
+              <div class="chat-list">
+                @if (conversasOrdenadas().length === 0) {
+                  <p class="muted-text small-pad">{{ ui.t('noOpenChats') }}</p>
+                } @else {
+                  @for (convItem of conversasOrdenadas(); track convItem.id) {
+                    <div
+                      class="chat-thread-item"
+                      [class.active]="conversaAtiva()?.id === convItem.id"
+                      (click)="selecionarConversa(convItem)"
+                    >
+                      <div class="thread-avatar">
+                        {{ obterIniciais(convItem.outroUsuario.nome) }}
+                        <span class="avatar-dot" [class.online]="estaOnline(convItem.outroUsuario.id)"></span>
+                      </div>
+                      <div class="thread-body">
+                        <div class="thread-top">
+                          <strong>{{ convItem.outroUsuario.nome }}</strong>
+                          @if (naoLidasPorConversa()[convItem.id]) {
+                            <span class="unread-badge">{{ naoLidasPorConversa()[convItem.id] }}</span>
+                          } @else {
+                            <small>{{ obterDataUltimaMensagem(convItem) | date:'HH:mm' }}</small>
+                          }
+                          <small>{{ obterDataUltimaMensagem(convItem) | date:'HH:mm' }}</small>
+                        </div>
+                        <p class="thread-preview">{{ obterPreviewUltimaMensagem(convItem) }}</p>
+                      </div>
+                      <span class="avatar-dot" [class.online]="estaOnline(convItem.outroUsuario.id)"></span>
+                    </div>
+                  }
+                }
+              </div>
+
+              <!-- Atalho rápido para iniciar conversa com colegas -->
+              <div class="new-chat-section">
+                <small class="muted-text">{{ ui.t('startNewChatHint') }}</small>
+                <div class="quick-contacts">
+                  @for (p of pessoas(); track p.id) {
+                    @if (p.id !== usuarioLogado()!.id) {
+                      <button type="button" class="contact-chip" (click)="abrirChatCom(p)">
+                        + {{ p.nome }}
+                      </button>
+                    }
+                  }
+                </div>
+              </div>
+            </aside>
+
+            <!-- Coluna Direita: Janela da Conversa Ativa -->
+            <div class="chat-panel">
+              @if (conversaAtiva(); as conv) {
+                <div class="chat-header">
+                  <div class="chat-header-user">
+                    <div class="thread-avatar">
+                      {{ obterIniciais(conv.outroUsuario.nome) }}
+                      <span class="avatar-dot" [class]="obterClassePresenca(conv.outroUsuario.presenca)"></span>
+                    </div>
+                    <div>
+                      <h3>{{ conv.outroUsuario.nome }}</h3>
+                      <small class="muted-text">{{ conv.outroUsuario.departamento }}</small>
+                    </div>
+                  </div>
+                  <span class="encrypted-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>{{ ui.t('encryptedBadge') }}</span>
+                  </span>
+                </div>
+
+                <div class="chat-messages">
+                  @for (m of conv.mensagens; track m.id) {
+                    <div class="chat-bubble" [class.mine]="m.remetenteId === usuarioLogado()!.id">
+                      @if (m.excluida) {
+                        <em class="deleted-msg">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                          {{ ui.t('messageDeleted') }}
+                        </em>
+                      } @else {
+                        <p>{{ m.conteudo }}</p>
+                        <div class="msg-footer">
+                          <small>{{ m.enviadaEm | date:'shortTime' }}</small>
+                          @if (m.remetenteId === usuarioLogado()!.id) {
+                            <button
+                              type="button"
+                              class="btn-delete-msg"
+                              [title]="ui.t('deleteMessage')"
+                              (click)="apagarMensagem(m.id)"
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <form class="chat-input-bar" (ngSubmit)="enviarMensagemChat()">
+                  <input
+                    type="text"
+                    [(ngModel)]="mensagemChatTexto"
+                    name="msgChat"
+                    [placeholder]="ui.t('typeMessage')"
+                  />
+                  <button type="submit" class="btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span>{{ ui.t('send') }}</span>
+                  </button>
+                </form>
+              } @else {
+                <div class="empty-chat-state">
+                  <div class="empty-illustration">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  </div>
+                  <h3>{{ ui.t('navChat') }}</h3>
+                  <p class="muted-text">{{ ui.t('selectChatPrompt') }}</p>
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- ABA 5: SEGURANÇA & GOOGLE AUTHENTICATOR (2FA) -->
+      @if (abaAtiva() === 'seguranca') {
+        <section class="view-section">
+          <div class="page-header">
+            <div class="page-title-block">
+              <h2>{{ ui.t('navSettings') }}</h2>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="card settings-card">
+              <div class="card-header">
+                <div class="settings-title-group">
+                  <span class="icon-badge icon-badge-aqua">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  </span>
+                  <h3>{{ ui.t('securityTitle') }}</h3>
+                </div>
+                <span
+                  class="badge"
+                  [class.badge-ok]="usuarioLogado()!.doisFatoresAtivo"
+                  [class.badge-danger]="!usuarioLogado()!.doisFatoresAtivo"
+                >
+                  <span class="badge-dot"></span>
+                  {{ usuarioLogado()!.doisFatoresAtivo ? ui.t('twoFactorEnabledBadge') : ui.t('twoFactorDisabledBadge') }}
+                </span>
+              </div>
+              <p class="muted-text">{{ ui.t('securityDesc') }}</p>
+
+              @if (!usuarioLogado()!.doisFatoresAtivo) {
+                @if (!setup2FADados()) {
+                  <button type="button" class="btn-primary" (click)="iniciarConfiguracao2FA()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+                    <span>{{ ui.t('enable2FABtn') }}</span>
+                  </button>
+                } @else {
+                  <div class="qr-setup-box">
+                    <p>{{ ui.t('scanQrInstruction') }}</p>
+                    <img [src]="setup2FADados()!.qrDataUrl" alt="QR Code 2FA" class="qr-img" />
+                    <div class="secret-code">
+                      <small>{{ ui.t('manualKeyLabel') }}:</small>
+                      <code>{{ setup2FADados()!.chaveSecreta }}</code>
+                    </div>
+
+                    <label>{{ ui.t('enter6DigitsToActivate') }}</label>
+                    <div class="inline-form">
+                      <input type="text" class="otp-input" maxlength="6" placeholder="000 000" [(ngModel)]="codigoAtivacao2FA" />
+                      <button type="button" class="btn-primary" (click)="confirmarAtivacao2FA()">
+                        {{ ui.t('confirm') }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              } @else {
+                <div class="inline-form">
+                  <input
+                    type="password"
+                    [placeholder]="ui.t('currentPassword')"
+                    [(ngModel)]="senhaDesativar2FA"
+                  />
+                  <button type="button" class="btn-danger" (click)="desativar2FA()">
+                    {{ ui.t('disable2FABtn') }}
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div class="card settings-card">
+              <div class="card-header">
+                <div class="settings-title-group">
+                  <span class="icon-badge icon-badge-sky">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  </span>
+                  <h3>{{ ui.t('changePasswordTitle') }}</h3>
+                </div>
+              </div>
+              <p class="muted-text">{{ ui.t('changePasswordDesc') }}</p>
+
+              <form (ngSubmit)="salvarNovaSenha()">
+                <label>{{ ui.t('currentPassword') }}</label>
+                <input type="password" [(ngModel)]="senhaAtual" name="secSenhaAtual" required />
+
+                <label>{{ ui.t('newPassword') }}</label>
+                <input type="password" [(ngModel)]="novaSenha" name="secNovaSenha" minlength="6" required />
+
+                <label>{{ ui.t('confirmNewPassword') }}</label>
+                <input type="password" [(ngModel)]="confirmarNovaSenha" name="secConfirmar" required />
+
+                <div class="form-footer-end">
+                  <button type="submit" class="btn-primary">{{ ui.t('save') }}</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      }
+    </main>
+  </div>
+
+  <!-- MODAL NOVO CHAMADO -->
+  @if (modalNovoChamado()) {
+    <div class="modal-backdrop" (click)="fecharModalBackdrop('chamado', $event)">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="icon-badge icon-badge-aqua">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+            <h3>{{ ui.t('newTicket') }}</h3>
+          </div>
+          <button type="button" class="modal-close-btn" (click)="modalNovoChamado.set(false)" [attr.aria-label]="ui.t('close')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form (ngSubmit)="criarChamado()">
+          <label>{{ ui.t('ticketTitle') }}</label>
+          <input type="text" [(ngModel)]="novoChamadoForm.titulo" name="titulo" required />
+
+          <div class="form-two-col">
+            <div>
+              <label>{{ ui.t('ticketCategory') }}</label>
+              <input type="text" [(ngModel)]="novoChamadoForm.categoria" name="categoria" required />
+            </div>
+            <div>
+              <label>{{ ui.t('ticketPriority') }}</label>
+              <select [(ngModel)]="novoChamadoForm.prioridade" name="prioridade">
+                <option [ngValue]="1">{{ ui.t('priorityLow') }}</option>
+                <option [ngValue]="2">{{ ui.t('priorityMedium') }}</option>
+                <option [ngValue]="3">{{ ui.t('priorityHigh') }}</option>
+                <option [ngValue]="4">{{ ui.t('priorityCritical') }}</option>
+              </select>
+            </div>
+          </div>
+
+          <label>{{ ui.t('ticketDescription') }}</label>
+          <textarea [(ngModel)]="novoChamadoForm.descricao" name="descricao" rows="4" required></textarea>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="modalNovoChamado.set(false)">
+              {{ ui.t('cancel') }}
+            </button>
+            <button type="submit" class="btn-primary">{{ ui.t('save') }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL NOVO USUÁRIO (ADMIN) -->
+  @if (modalNovoUsuario()) {
+    <div class="modal-backdrop" (click)="fecharModalBackdrop('usuario', $event)">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="icon-badge icon-badge-sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+            </span>
+            <h3>{{ ui.t('newUser') }}</h3>
+          </div>
+          <button type="button" class="modal-close-btn" (click)="modalNovoUsuario.set(false)" [attr.aria-label]="ui.t('close')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form (ngSubmit)="criarUsuario()">
+          <label>{{ ui.t('userName') }}</label>
+          <input type="text" [(ngModel)]="novoUsuarioForm.nome" name="uNome" required />
+
+          <label>{{ ui.t('email') }}</label>
+          <input type="email" [(ngModel)]="novoUsuarioForm.email" name="uEmail" required />
+
+          <label>{{ ui.t('password') }}</label>
+          <input type="password" [(ngModel)]="novoUsuarioForm.senha" name="uSenha" required />
+
+          <label>{{ ui.t('department') }}</label>
+          <input type="text" [(ngModel)]="novoUsuarioForm.departamento" name="uDep" required />
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="modalNovoUsuario.set(false)">
+              {{ ui.t('cancel') }}
+            </button>
+            <button type="submit" class="btn-primary">{{ ui.t('save') }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+  <!-- 👇 COLE AQUI A GAVETA DO ASSISTENTE GEMINI 👇 -->
+  @if (modalIaAberto()) {
+    <div class="modal-backdrop" (click)="modalIaAberto.set(false)">
+      <div class="ai-drawer" (click)="$event.stopPropagation()">
+        <div class="ai-drawer-header">
+          <div>
+            <h3>✨ {{ ui.t('aiAssistantTitle') }}</h3>
+            <small class="muted-text">gemini-3.5-flash-lite • BYOK</small>
+          </div>
+          <div class="ai-header-actions">
+            @if (gemini.apiKey()) {
+              <button type="button" class="btn-secondary" (click)="gemini.salvarChave('')">
+                {{ ui.t('aiChangeKeyBtn') }}
+              </button>
+            }
+            <button type="button" class="btn-logout" (click)="modalIaAberto.set(false)">×</button>
+          </div>
+        </div>
+
+        @if (!gemini.apiKey()) {
+          <div class="ai-key-box">
+            <p>{{ ui.t('aiKeySetupDesc') }}</p>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="ai-link">
+              {{ ui.t('aiGetKeyLink') }}
+            </a>
+            <input
+              type="password"
+              [placeholder]="ui.t('aiKeyPlaceholder')"
+              [(ngModel)]="inputChaveGemini"
+            />
+            <button type="button" class="btn-primary full-width" (click)="salvarChaveGemini()">
+              {{ ui.t('aiSaveKeyBtn') }}
+            </button>
+          </div>
+        } @else {
+          <div class="ai-quick-prompts">
+            <button type="button" class="contact-chip" (click)="enviarPerguntaIa(ui.t('aiQuick1'))">
+              {{ ui.t('aiQuick1') }}
+            </button>
+            <button type="button" class="contact-chip" (click)="enviarPerguntaIa(ui.t('aiQuick2'))">
+              {{ ui.t('aiQuick2') }}
+            </button>
+            <button type="button" class="contact-chip" (click)="enviarPerguntaIa(ui.t('aiQuick3'))">
+              {{ ui.t('aiQuick3') }}
+            </button>
+          </div>
+
+          <div class="ai-messages">
+            @for (m of gemini.historico(); track $index) {
+              <div class="chat-bubble" [class.mine]="m.autor === 'user'">
+                <p style="white-space: pre-wrap;">{{ m.texto }}</p>
+              </div>
+            }
+            @if (gemini.pensando()) {
+              <div class="chat-bubble">
+                <em>✨ Analisando chamados, equipe e mensagens...</em>
+              </div>
+            }
+          </div>
+
+          <form class="chat-input-bar" (ngSubmit)="enviarPerguntaIa()">
+            <input
+              type="text"
+              [(ngModel)]="perguntaIaTexto"
+              name="perguntaIa"
+              [placeholder]="ui.t('aiPromptPlaceholder')"
+              [disabled]="gemini.pensando()"
+            />
+            <button type="submit" class="btn-primary" [disabled]="gemini.pensando()">
+              {{ ui.t('send') }}
+            </button>
+          </form>
+        }
+      </div>
+    </div>
+  }
+}

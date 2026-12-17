@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+out/
+*.user
+*.suo
+*.cache
+
+# IDE / Editors
+.vs/ 
+.vscode/
+.idea/
+*.swp
+
+# Logs & runtime artifacts
+Logs/
+*.log
+
+# Local secrets (use dotnet user-secrets or environment variables)
+appsettings.Development.json
+appsettings.Local.json
+.env
+.env.*

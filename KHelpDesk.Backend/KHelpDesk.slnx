@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="KHelpDesk.Api/KHelpDesk.Api.csproj" />
+  <Project Path="KHelpDesk.Application/KHelpDesk.Application.csproj" />
+  <Project Path="KHelpDesk.Domain/KHelpDesk.Domain.csproj" />
+  <Project Path="KHelpDesk.Infrastructure/KHelpDesk.Infrastructure.csproj" />
+</Solution>
