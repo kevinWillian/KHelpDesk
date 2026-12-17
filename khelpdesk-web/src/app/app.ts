@@ -307,7 +307,9 @@ export class App implements OnInit {
   }
 
   fazerLogin(): void {
-    this.api.login(this.loginEmail, this.loginSenha, this.loginCodigo2FA).subscribe({
+    const codigoLimpo = this.loginCodigo2FA.replace(/\D/g, '').trim();
+
+    this.api.login(this.loginEmail, this.loginSenha, codigoLimpo || undefined).subscribe({
       next: (res) => {
         localStorage.setItem('khelpdesk_token', res.token);
         localStorage.setItem('khelpdesk_user', JSON.stringify(res.usuario));
@@ -318,8 +320,12 @@ export class App implements OnInit {
         this.realtime.conectar();
       },
       error: (err) => {
-        if (err.error?.errorCode === 'ERR_2FA_REQUIRED') {
+        const codigoErro = err?.error?.code ?? err?.error?.errorCode;
+        if (codigoErro === 'ERR_2FA_REQUIRED') {
           this.exigirCampo2FA.set(true);
+        } else if (codigoErro === 'ERR_2FA_INVALID_CODE') {
+          this.exigirCampo2FA.set(true);
+          this.loginCodigo2FA = '';
         }
       }
     });

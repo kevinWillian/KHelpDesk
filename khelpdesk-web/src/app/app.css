@@ -2810,3 +2810,11 @@ textarea {
   gap: 0.75rem;
   padding: 0.85rem 0;
 }
+
+.otp-input {
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.45rem;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
